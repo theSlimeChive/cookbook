@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jalen's Meal Prep Book</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --black:#0e0e0e; --surface:#161616; --card:#1e1e1e; --border:#2a2a2a;
+  --orange:#f97316; --orange-dim:#7c3910; --orange-glow:rgba(249,115,22,0.12);
+  --white:#f5f5f5; --muted:#888; --green:#4ade80; --blue:#60a5fa;
+  --purple:#c084fc; --red:#f87171; --yellow:#fbbf24;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--black);color:var(--white);font-family:'Inter',sans-serif;min-height:100vh;}
+
+/* HEADER */
+header{padding:40px 32px 28px;border-bottom:1px solid var(--border);position:relative;overflow:hidden;}
+header::before{content:'';position:absolute;top:-60px;right:-60px;width:300px;height:300px;background:radial-gradient(circle,rgba(249,115,22,0.15) 0%,transparent 70%);pointer-events:none;}
+.header-label{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.2em;color:var(--orange);text-transform:uppercase;margin-bottom:10px;}
+header h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(44px,7vw,80px);line-height:0.9;letter-spacing:0.02em;}
+header h1 span{color:var(--orange);}
+.header-stats{display:flex;gap:28px;margin-top:20px;flex-wrap:wrap;}
+.stat{display:flex;flex-direction:column;gap:2px;}
+.stat-num{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--orange);line-height:1;}
+.stat-label{font-size:11px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;}
+
+/* TABS */
+.tabs{display:flex;border-bottom:1px solid var(--border);background:var(--surface);}
+.tab-btn{padding:14px 28px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);background:transparent;border:none;cursor:pointer;border-bottom:2px solid transparent;transition:all 0.15s;margin-bottom:-1px;}
+.tab-btn:hover{color:var(--white);}
+.tab-btn.active{color:var(--orange);border-bottom-color:var(--orange);}
+
+/* CONTROLS */
+.controls{padding:18px 32px;display:flex;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--border);align-items:center;}
+.filter-btn{background:transparent;border:1px solid var(--border);color:var(--muted);padding:7px 13px;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;transition:all 0.15s;}
+.filter-btn:hover{border-color:var(--orange);color:var(--orange);}
+.filter-btn.active{background:var(--orange);border-color:var(--orange);color:var(--black);font-weight:600;}
+.controls-right{margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.search-wrap{position:relative;}
+.search-wrap input{background:var(--surface);border:1px solid var(--border);color:var(--white);padding:8px 14px 8px 34px;border-radius:4px;font-family:'Inter',sans-serif;font-size:13px;width:170px;outline:none;transition:border-color 0.15s;}
+.search-wrap input:focus{border-color:var(--orange);}
+.search-wrap input::placeholder{color:var(--muted);}
+.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px;pointer-events:none;}
+.action-btn{padding:8px 15px;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;transition:all 0.15s;border:1px solid;}
+.btn-ai{background:var(--orange-glow);border-color:var(--orange-dim);color:var(--orange);}
+.btn-ai:hover{background:var(--orange);color:var(--black);}
+.btn-add{background:transparent;border-color:var(--border);color:var(--muted);}
+.btn-add:hover{border-color:var(--green);color:var(--green);}
+
+/* GRID */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:1px;background:var(--border);}
+
+/* CARD */
+.card{background:var(--card);padding:24px;cursor:pointer;transition:background 0.15s;position:relative;overflow:hidden;}
+.card:hover{background:#242424;}
+.card.selected{background:#1a1a0e;outline:2px solid var(--orange);}
+.card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--orange);transform:scaleX(0);transform-origin:left;transition:transform 0.2s;}
+.card:hover::after,.card.selected::after{transform:scaleX(1);}
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;}
+.card-category{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.15em;text-transform:uppercase;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.select-check{width:22px;height:22px;border-radius:3px;border:1.5px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;transition:all 0.15s;font-size:13px;}
+.select-check:hover{border-color:var(--orange);}
+.card.selected .select-check{background:var(--orange);border-color:var(--orange);color:var(--black);}
+.card-title{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:0.03em;line-height:1.1;margin-bottom:12px;color:var(--white);}
+.card-ingredients{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px;}
+.tag{background:var(--surface);border:1px solid var(--border);color:var(--muted);padding:3px 7px;border-radius:3px;font-size:10px;font-family:'JetBrains Mono',monospace;}
+.card-meta{display:flex;gap:14px;padding-top:12px;border-top:1px solid var(--border);}
+.meta-item{display:flex;flex-direction:column;gap:2px;}
+.meta-val{font-family:'Bebas Neue',sans-serif;font-size:19px;line-height:1;}
+.meta-lbl{font-size:10px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;}
+.badge{font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:600;letter-spacing:0.1em;padding:2px 5px;border-radius:2px;text-transform:uppercase;}
+.badge-new{background:var(--orange);color:var(--black);}
+.badge-recent{background:var(--orange-dim);color:var(--orange);}
+.badge-custom{background:rgba(74,222,128,0.15);color:var(--green);border:1px solid rgba(74,222,128,0.3);}
+.badge-ai{background:rgba(192,132,252,0.15);color:var(--purple);border:1px solid rgba(192,132,252,0.3);}
+.cat-chicken{color:var(--orange);} .cat-seafood{color:var(--blue);} .cat-beef{color:var(--red);}
+.cat-breakfast{color:var(--green);} .cat-smoothie{color:var(--purple);} .cat-snack{color:var(--yellow);}
+.cat-lunch{color:#34d399;}
+
+/* MODALS */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:100;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px);}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:4px;width:100%;max-width:620px;max-height:90vh;overflow-y:auto;position:relative;}
+.modal-header{padding:28px 28px 20px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface);z-index:10;}
+.modal-category{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;margin-bottom:6px;}
+.modal-title{font-family:'Bebas Neue',sans-serif;font-size:38px;letter-spacing:0.02em;line-height:1;margin-bottom:14px;}
+.modal-macros{display:flex;gap:20px;}
+.macro-box{display:flex;flex-direction:column;gap:2px;}
+.macro-val{font-family:'Bebas Neue',sans-serif;font-size:28px;line-height:1;color:var(--orange);}
+.macro-lbl{font-size:10px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;}
+.close-btn{position:absolute;top:20px;right:20px;background:var(--border);border:none;color:var(--muted);width:30px;height:30px;border-radius:3px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all 0.15s;}
+.close-btn:hover{background:var(--orange);color:var(--black);}
+.modal-body{padding:24px 28px 28px;}
+.section-label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;}
+.ingredients-list{list-style:none;margin-bottom:24px;display:flex;flex-direction:column;gap:7px;}
+.ingredients-list li{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--white);padding:7px 11px;background:var(--card);border-radius:3px;border-left:2px solid var(--border);}
+.ingredients-list li::before{content:'';width:5px;height:5px;background:var(--orange);border-radius:50%;flex-shrink:0;}
+.steps-list{list-style:none;display:flex;flex-direction:column;gap:10px;margin-bottom:20px;}
+.step-item{display:flex;gap:12px;align-items:flex-start;}
+.step-num{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--orange);line-height:1;flex-shrink:0;width:26px;}
+.step-text{font-size:13px;line-height:1.6;color:#ccc;padding-top:2px;}
+.note-box{background:var(--orange-glow);border:1px solid var(--orange-dim);border-radius:3px;padding:12px 14px;font-size:12px;color:#ccc;line-height:1.6;}
+.note-box strong{color:var(--orange);font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;display:block;margin-bottom:5px;}
+.modal-delete-btn{margin-top:18px;background:transparent;border:1px solid #3a2020;color:var(--red);padding:8px 16px;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;transition:all 0.15s;width:100%;}
+.modal-delete-btn:hover{background:rgba(248,113,113,0.1);border-color:var(--red);}
+
+/* ADD RECIPE FORM */
+.add-modal{max-width:560px;}
+.form-group{margin-bottom:16px;}
+.form-label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:7px;}
+.form-input,.form-select,.form-textarea{background:var(--card);border:1px solid var(--border);color:var(--white);padding:9px 11px;border-radius:4px;font-family:'Inter',sans-serif;font-size:13px;width:100%;outline:none;transition:border-color 0.15s;}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--orange);}
+.form-input::placeholder,.form-textarea::placeholder{color:var(--muted);}
+.form-select option{background:var(--card);}
+.form-textarea{resize:vertical;min-height:76px;line-height:1.5;}
+.form-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px;}
+.form-submit{background:var(--orange);border:none;color:var(--black);padding:11px 20px;border-radius:4px;font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:0.05em;cursor:pointer;width:100%;margin-top:6px;transition:opacity 0.15s;}
+.form-submit:hover{opacity:0.85;}
+.form-hint{font-size:11px;color:var(--muted);margin-top:4px;}
+
+/* AI PANEL */
+.ai-panel{position:fixed;inset:0;background:rgba(0,0,0,0.9);z-index:200;display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(6px);}
+.ai-panel.open{display:flex;}
+.ai-drawer{background:var(--surface);border:1px solid var(--border);border-bottom:none;border-radius:12px 12px 0 0;width:100%;max-width:680px;height:82vh;display:flex;flex-direction:column;}
+.ai-drawer-header{padding:20px 24px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.ai-drawer-title{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:0.03em;}
+.ai-drawer-title span{color:var(--purple);}
+.ai-close{background:var(--border);border:none;color:var(--muted);width:30px;height:30px;border-radius:3px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all 0.15s;}
+.ai-close:hover{background:var(--red);color:white;}
+.ai-chat{flex:1;overflow-y:auto;padding:18px 24px;display:flex;flex-direction:column;gap:14px;}
+.ai-msg{display:flex;gap:9px;align-items:flex-start;}
+.ai-msg.user{flex-direction:row-reverse;}
+.ai-avatar{width:26px;height:26px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;}
+.ai-avatar.bot{background:rgba(192,132,252,0.2);border:1px solid rgba(192,132,252,0.3);}
+.ai-avatar.usr{background:var(--orange-glow);border:1px solid var(--orange-dim);}
+.ai-bubble{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:10px 13px;font-size:13px;line-height:1.6;color:#ddd;max-width:86%;}
+.ai-msg.user .ai-bubble{background:var(--orange-glow);border-color:var(--orange-dim);color:var(--white);}
+.ai-input-row{padding:14px 24px 22px;border-top:1px solid var(--border);display:flex;gap:9px;flex-shrink:0;}
+.ai-input{flex:1;background:var(--card);border:1px solid var(--border);color:var(--white);padding:9px 13px;border-radius:4px;font-family:'Inter',sans-serif;font-size:13px;outline:none;transition:border-color 0.15s;resize:none;height:40px;}
+.ai-input:focus{border-color:var(--purple);}
+.ai-input::placeholder{color:var(--muted);}
+.ai-send{background:var(--purple);border:none;color:white;padding:9px 16px;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;transition:opacity 0.15s;flex-shrink:0;}
+.ai-send:hover{opacity:0.85;}
+.ai-send:disabled{opacity:0.4;cursor:not-allowed;}
+.ai-typing{display:flex;gap:4px;align-items:center;padding:3px 0;}
+.ai-typing span{width:5px;height:5px;background:var(--purple);border-radius:50%;animation:bounce 1s infinite;}
+.ai-typing span:nth-child(2){animation-delay:0.15s;}
+.ai-typing span:nth-child(3){animation-delay:0.3s;}
+@keyframes bounce{0%,80%,100%{transform:translateY(0);opacity:0.4;}40%{transform:translateY(-5px);opacity:1;}}
+.add-from-ai-btn{margin-top:9px;background:rgba(192,132,252,0.15);border:1px solid rgba(192,132,252,0.4);color:var(--purple);padding:7px 13px;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;transition:all 0.15s;display:block;}
+.add-from-ai-btn:hover{background:var(--purple);color:white;}
+
+/* ── WEEK PLANNER ─────────────────────────────────────────────── */
+#tab-planner{display:none;}
+.planner-layout{display:grid;grid-template-columns:320px 1fr;min-height:calc(100vh - 180px);}
+@media(max-width:900px){.planner-layout{grid-template-columns:1fr;}}
+
+/* LEFT: selector */
+.plan-sidebar{border-right:1px solid var(--border);padding:24px 20px;overflow-y:auto;max-height:calc(100vh - 180px);}
+.plan-sidebar-title{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-bottom:16px;}
+.plan-recipe-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:4px;border:1px solid var(--border);background:var(--card);margin-bottom:8px;cursor:pointer;transition:all 0.15s;}
+.plan-recipe-item:hover{border-color:var(--orange);}
+.plan-recipe-item.selected{border-color:var(--orange);background:var(--orange-glow);}
+.plan-check{width:18px;height:18px;border-radius:3px;border:1.5px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;transition:all 0.15s;}
+.plan-recipe-item.selected .plan-check{background:var(--orange);border-color:var(--orange);color:var(--black);}
+.plan-recipe-info{flex:1;min-width:0;}
+.plan-recipe-name{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.plan-recipe-meta{font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+.plan-servings-row{display:flex;align-items:center;gap:8px;margin-top:8px;padding:0 2px;}
+.plan-servings-label{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;}
+.plan-servings-input{width:52px;background:var(--surface);border:1px solid var(--border);color:var(--white);padding:4px 8px;border-radius:3px;font-family:'Inter',sans-serif;font-size:13px;text-align:center;outline:none;}
+.plan-servings-input:focus{border-color:var(--orange);}
+.plan-section-title{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--orange);margin:20px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--border);}
+.build-week-btn{width:100%;padding:12px;background:var(--orange);border:none;color:var(--black);font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:0.05em;border-radius:4px;cursor:pointer;margin-top:20px;transition:opacity 0.15s;}
+.build-week-btn:hover{opacity:0.85;}
+.clear-week-btn{width:100%;padding:8px;background:transparent;border:1px solid var(--border);color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;border-radius:4px;cursor:pointer;margin-top:8px;transition:all 0.15s;}
+.clear-week-btn:hover{border-color:var(--red);color:var(--red);}
+.finalize-week-btn{width:100%;padding:10px;background:transparent;border:1px solid var(--green);color:var(--green);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;border-radius:4px;cursor:pointer;margin-top:8px;transition:all 0.15s;}
+.finalize-week-btn:hover{background:var(--green);color:var(--black);}
+
+/* EDIT RECIPE MODAL */
+.edit-modal{max-width:560px;}
+.modal-edit-btn{margin-top:10px;background:transparent;border:1px solid var(--border);color:var(--muted);padding:8px 16px;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;width:100%;transition:all 0.15s;}
+.modal-edit-btn:hover{border-color:var(--orange);color:var(--orange);}
+
+/* OVERVIEW PAGE */
+#overview-page{display:none;position:fixed;inset:0;background:var(--black);z-index:300;overflow-y:auto;}
+.overview-header{padding:32px 32px 24px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.overview-back{background:transparent;border:1px solid var(--border);color:var(--muted);padding:8px 16px;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;transition:all 0.15s;flex-shrink:0;}
+.overview-back:hover{border-color:var(--orange);color:var(--orange);}
+.overview-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(36px,6vw,64px);line-height:0.9;letter-spacing:0.02em;}
+.overview-title span{color:var(--orange);}
+.overview-meta{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:0.1em;margin-top:8px;}
+.overview-body{padding:28px 32px 48px;max-width:900px;}
+.overview-summary-row{display:flex;gap:24px;flex-wrap:wrap;margin-bottom:32px;padding:20px;background:var(--surface);border:1px solid var(--border);border-radius:4px;}
+.overview-stat{display:flex;flex-direction:column;gap:3px;}
+.overview-stat-val{font-family:'Bebas Neue',sans-serif;font-size:32px;color:var(--orange);line-height:1;}
+.overview-stat-lbl{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;}
+.overview-day{margin-bottom:20px;}
+.overview-day-title{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:0.05em;color:var(--white);margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border);}
+.overview-slots{display:flex;flex-direction:column;gap:6px;}
+.overview-slot{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--card);border-radius:3px;border-left:2px solid var(--border);}
+.overview-slot.is-hot{border-left-color:var(--orange);}
+.overview-slot.is-cold{border-left-color:var(--green);}
+.overview-slot.is-drink{border-left-color:var(--purple);}
+.overview-slot-time{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:0.1em;width:70px;flex-shrink:0;}
+.overview-slot-name{font-size:13px;font-weight:500;flex:1;}
+.overview-slot-macro{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);}
+.overview-slot-empty{font-size:12px;color:var(--border);font-style:italic;}
+.prep-section{margin-top:32px;}
+.prep-title{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:0.05em;color:var(--white);margin-bottom:14px;}
+.prep-card{background:var(--card);border:1px solid var(--border);border-radius:4px;padding:16px 18px;margin-bottom:10px;}
+.prep-card-name{font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--orange);margin-bottom:6px;}
+.prep-card-meta{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:0.1em;margin-bottom:10px;}
+.prep-card-ingredients{font-size:12px;color:#ccc;line-height:1.7;}
+.overview-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px;}
+.save-md-btn{padding:12px 24px;background:var(--orange);border:none;color:var(--black);font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:0.05em;border-radius:4px;cursor:pointer;transition:opacity 0.15s;}
+.save-md-btn:hover{opacity:0.85;}
+.copy-md-btn{padding:12px 24px;background:transparent;border:1px solid var(--border);color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;border-radius:4px;cursor:pointer;transition:all 0.15s;}
+.copy-md-btn:hover{border-color:var(--white);color:var(--white);}
+@media(max-width:600px){.overview-header{padding:20px;}.overview-body{padding:20px 20px 40px;}}
+
+/* RIGHT: week grid */
+.plan-week{padding:24px;overflow-y:auto;max-height:calc(100vh - 180px);}
+.week-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.week-title{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:0.03em;}
+.week-title span{color:var(--orange);}
+.week-summary{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;}
+.day-card{background:var(--card);border:1px solid var(--border);border-radius:4px;margin-bottom:10px;overflow:hidden;}
+.day-header{padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.day-name{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:0.05em;color:var(--white);}
+.day-date{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:0.1em;}
+.day-slots{display:grid;grid-template-columns:repeat(5,1fr);gap:0;}
+@media(max-width:700px){.day-slots{grid-template-columns:1fr 1fr;}}
+.slot{padding:10px 12px;border-right:1px solid var(--border);min-height:80px;position:relative;cursor:pointer;transition:background 0.15s;}
+.slot:last-child{border-right:none;}
+.slot:hover{background:#242424;}
+.slot-time{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:6px;}
+.slot-content{font-size:12px;line-height:1.4;color:var(--white);}
+.slot-content.empty{color:var(--border);font-style:italic;font-size:11px;}
+.slot-emoji{font-size:16px;margin-bottom:4px;display:block;}
+.slot-cal{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);margin-top:4px;}
+.slot.has-meal{background:rgba(249,115,22,0.04);}
+.slot.has-cold{background:rgba(74,222,128,0.03);}
+.day-totals{padding:8px 16px;background:var(--surface);border-top:1px solid var(--border);display:flex;gap:20px;}
+.day-total-item{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:0.1em;}
+.day-total-item strong{color:var(--white);}
+.empty-week{padding:60px 32px;text-align:center;color:var(--muted);}
+.empty-week-title{font-family:'Bebas Neue',sans-serif;font-size:32px;margin-bottom:8px;}
+.empty-week p{font-size:13px;line-height:1.6;}
+
+/* SLOT EDIT MODAL */
+.slot-modal{max-width:400px;}
+.slot-select{background:var(--card);border:1px solid var(--border);color:var(--white);padding:9px 11px;border-radius:4px;font-family:'Inter',sans-serif;font-size:13px;width:100%;outline:none;margin-bottom:14px;}
+.slot-select:focus{border-color:var(--orange);}
+.slot-select option{background:var(--card);}
+.slot-save-btn{background:var(--orange);border:none;color:var(--black);padding:10px 20px;border-radius:4px;font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:0.05em;cursor:pointer;width:100%;transition:opacity 0.15s;}
+.slot-save-btn:hover{opacity:0.85;}
+.slot-clear-btn{background:transparent;border:1px solid var(--border);color:var(--muted);padding:8px 20px;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;width:100%;margin-top:8px;transition:all 0.15s;}
+.slot-clear-btn:hover{border-color:var(--red);color:var(--red);}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--green);color:var(--black);padding:10px 20px;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;font-weight:600;transition:transform 0.3s ease;z-index:999;pointer-events:none;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+.empty{grid-column:1/-1;padding:70px 32px;text-align:center;color:var(--muted);}
+.empty-title{font-family:'Bebas Neue',sans-serif;font-size:34px;margin-bottom:8px;}
+::-webkit-scrollbar{width:5px;} ::-webkit-scrollbar-track{background:var(--black);} ::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;} ::-webkit-scrollbar-thumb:hover{background:var(--orange);}
+@media(max-width:600px){header{padding:28px 18px 22px;}.controls{padding:12px 18px;}.controls-right{margin-left:0;width:100%;}.search-wrap input{width:100%;}.modal-header{padding:22px 18px;}.modal-body{padding:18px;}.plan-sidebar{max-height:none;}.plan-week{padding:16px;}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-label">Meal Prep System — Jalen</div>
+  <h1>THE <span>COOK</span><br>BOOK</h1>
+  <div class="header-stats">
+    <div class="stat"><div class="stat-num" id="total-count">0</div><div class="stat-label">Recipes</div></div>
+    <div class="stat"><div class="stat-num">180</div><div class="stat-label">Current lbs</div></div>
+    <div class="stat"><div class="stat-num">~2560</div><div class="stat-label">Daily Cal Target</div></div>
+    <div class="stat"><div class="stat-num">~184g</div><div class="stat-label">Protein Target</div></div>
+  </div>
+</header>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab-btn active" data-tab="recipes">📖 Cookbook</button>
+  <button class="tab-btn" data-tab="planner">📅 Week Planner</button>
+</div>
+
+<!-- ═══ COOKBOOK TAB ════════════════════════════════════════════════ -->
+<div id="tab-recipes">
+  <div class="controls">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="Chicken">Chicken</button>
+    <button class="filter-btn" data-filter="Seafood">Seafood</button>
+    <button class="filter-btn" data-filter="Beef">Beef</button>
+    <button class="filter-btn" data-filter="Breakfast">Breakfast</button>
+    <button class="filter-btn" data-filter="Lunch">Lunch</button>
+    <button class="filter-btn" data-filter="Smoothie">Smoothie</button>
+    <button class="filter-btn" data-filter="Snack">Snack</button>
+    <div class="controls-right">
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input type="text" id="search" placeholder="Search recipes...">
+      </div>
+      <button class="action-btn btn-ai" id="open-ai-btn">✦ Ask AI</button>
+      <button class="action-btn btn-add" id="open-add-btn">+ Add Recipe</button>
+    </div>
+  </div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<!-- ═══ PLANNER TAB ══════════════════════════════════════════════════ -->
+<div id="tab-planner">
+  <div class="planner-layout">
+    <!-- SIDEBAR -->
+    <div class="plan-sidebar">
+      <div class="plan-sidebar-title">Select Recipes for This Week</div>
+
+      <div class="plan-section-title">🔥 Hot Meals</div>
+      <div id="plan-hot-list"></div>
+
+      <div class="plan-section-title">❄️ Cold / Breakfast</div>
+      <div id="plan-cold-list"></div>
+
+      <div class="plan-section-title">🥪 Lunch</div>
+      <div id="plan-lunch-list"></div>
+
+      <div class="plan-section-title">🥤 Daily Drinks</div>
+      <div id="plan-drink-list"></div>
+
+      <button class="build-week-btn" id="build-week-btn">Build My Week</button>
+      <button class="clear-week-btn" id="clear-week-btn">Clear Week</button>
+      <button class="finalize-week-btn" id="finalize-week-btn">✓ Finalize &amp; Export</button>
+    </div>
+
+    <!-- WEEK VIEW -->
+    <div class="plan-week">
+      <div class="week-header">
+        <div>
+          <div class="week-title">THIS <span>WEEK</span></div>
+          <div class="week-summary" id="week-summary">Select recipes and hit Build My Week</div>
+        </div>
+      </div>
+      <div id="week-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- RECIPE VIEW MODAL -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-category" id="m-cat"></div>
+      <div class="modal-title" id="m-title"></div>
+      <div class="modal-macros">
+        <div class="macro-box"><div class="macro-val" id="m-cal"></div><div class="macro-lbl">Cal / serving</div></div>
+        <div class="macro-box"><div class="macro-val" id="m-protein"></div><div class="macro-lbl">Protein / serving</div></div>
+        <div class="macro-box"><div class="macro-val" id="m-servings"></div><div class="macro-lbl">Servings</div></div>
+      </div>
+      <button class="close-btn" id="close-btn">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="section-label">Ingredients</div>
+      <ul class="ingredients-list" id="m-ingredients"></ul>
+      <div class="section-label">Steps</div>
+      <ol class="steps-list" id="m-steps"></ol>
+      <div class="note-box" id="m-note" style="display:none"><strong>💡 Prep Tip</strong><span id="m-note-text"></span></div>
+      <button class="modal-edit-btn" id="modal-edit-btn">✏️ Edit this recipe</button>
+      <button class="modal-delete-btn" id="modal-delete-btn" style="display:none">🗑 Remove from cookbook</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD RECIPE MODAL -->
+<div class="modal-overlay" id="add-overlay">
+  <div class="modal add-modal">
+    <div class="modal-header">
+      <div class="modal-category" style="color:var(--green)">✦ New Recipe</div>
+      <div class="modal-title">Add to Cookbook</div>
+      <button class="close-btn" id="add-close-btn">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Recipe Name</label><input type="text" class="form-input" id="f-title" placeholder="e.g. Teriyaki Chicken Bowl"></div>
+      <div class="form-group"><label class="form-label">Category</label>
+        <select class="form-select" id="f-category">
+          <option value="Chicken">🍗 Chicken</option><option value="Seafood">🦐 Seafood</option>
+          <option value="Beef">🥩 Beef</option><option value="Breakfast">🥚 Breakfast</option>
+          <option value="Lunch">🥪 Lunch</option>
+          <option value="Smoothie">🥤 Smoothie</option><option value="Snack">🍓 Snack</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Cal / serving</label><input type="number" class="form-input" id="f-cal" placeholder="650"></div>
+        <div class="form-group"><label class="form-label">Protein (g)</label><input type="number" class="form-input" id="f-protein" placeholder="45"></div>
+        <div class="form-group"><label class="form-label">Servings</label><input type="number" class="form-input" id="f-servings" placeholder="4"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Ingredients</label><textarea class="form-textarea" id="f-ingredients" placeholder="One per line:&#10;2 lbs chicken&#10;2 cups rice"></textarea><div class="form-hint">One ingredient per line</div></div>
+      <div class="form-group"><label class="form-label">Steps</label><textarea class="form-textarea" id="f-steps" style="min-height:90px" placeholder="One step per line:&#10;Season chicken.&#10;Bake at 400F."></textarea><div class="form-hint">One step per line</div></div>
+      <div class="form-group"><label class="form-label">Prep Tip (optional)</label><input type="text" class="form-input" id="f-note" placeholder="e.g. Add water when reheating"></div>
+      <button class="form-submit" id="form-submit">Save Recipe</button>
+    </div>
+  </div>
+</div>
+
+<!-- SLOT EDIT MODAL -->
+<div class="modal-overlay" id="slot-overlay">
+  <div class="modal slot-modal">
+    <div class="modal-header">
+      <div class="modal-category" style="color:var(--blue)" id="slot-modal-label">Edit Slot</div>
+      <div class="modal-title" id="slot-modal-title">Monday · 8:00 AM</div>
+      <button class="close-btn" id="slot-close-btn">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="section-label">Assign a recipe to this slot</div>
+      <select class="slot-select" id="slot-recipe-select"><option value="">— Empty —</option></select>
+      <button class="slot-save-btn" id="slot-save-btn">Save</button>
+      <button class="slot-clear-btn" id="slot-clear-btn">Clear slot</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT RECIPE MODAL -->
+<div class="modal-overlay" id="edit-overlay">
+  <div class="modal edit-modal">
+    <div class="modal-header">
+      <div class="modal-category" style="color:var(--orange)">✏️ Edit Recipe</div>
+      <div class="modal-title" id="edit-modal-title">Edit</div>
+      <button class="close-btn" id="edit-close-btn">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Recipe Name</label><input type="text" class="form-input" id="e-title"></div>
+      <div class="form-group"><label class="form-label">Category</label>
+        <select class="form-select" id="e-category">
+          <option value="Chicken">🍗 Chicken</option><option value="Seafood">🦐 Seafood</option>
+          <option value="Beef">🥩 Beef</option><option value="Breakfast">🥚 Breakfast</option>
+          <option value="Lunch">🥪 Lunch</option>
+          <option value="Smoothie">🥤 Smoothie</option><option value="Snack">🍓 Snack</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Cal / serving</label><input type="number" class="form-input" id="e-cal"></div>
+        <div class="form-group"><label class="form-label">Protein (g)</label><input type="number" class="form-input" id="e-protein"></div>
+        <div class="form-group"><label class="form-label">Servings</label><input type="number" class="form-input" id="e-servings"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Ingredients</label><textarea class="form-textarea" id="e-ingredients"></textarea><div class="form-hint">One ingredient per line</div></div>
+      <div class="form-group"><label class="form-label">Steps</label><textarea class="form-textarea" id="e-steps" style="min-height:100px"></textarea><div class="form-hint">One step per line</div></div>
+      <div class="form-group"><label class="form-label">Prep Tip</label><input type="text" class="form-input" id="e-note"></div>
+      <button class="form-submit" id="edit-submit">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- OVERVIEW PAGE -->
+<div id="overview-page">
+  <div class="overview-header">
+    <div>
+      <div class="overview-title">WEEK <span>OVERVIEW</span></div>
+      <div class="overview-meta" id="ov-meta"></div>
+    </div>
+    <button class="overview-back" id="overview-back-btn">← Back to Planner</button>
+  </div>
+  <div class="overview-body">
+    <div class="overview-summary-row" id="ov-summary"></div>
+    <div id="ov-days"></div>
+    <div class="prep-section">
+      <div class="prep-title">What to Prep</div>
+      <div id="ov-prep"></div>
+    </div>
+    <div class="overview-actions">
+      <button class="save-md-btn" id="save-md-btn">⬇ Download .md File</button>
+      <button class="copy-md-btn" id="copy-md-btn">Copy Markdown</button>
+    </div>
+  </div>
+</div>
+
+<!-- AI PANEL -->
+<div class="ai-panel" id="ai-panel">
+  <div class="ai-drawer">
+    <div class="ai-drawer-header">
+      <div class="ai-drawer-title">✦ <span>AI</span> Recipe Coach</div>
+      <button class="ai-close" id="ai-close-btn">✕</button>
+    </div>
+    <div class="ai-chat" id="ai-chat">
+      <div class="ai-msg">
+        <div class="ai-avatar bot">✦</div>
+        <div class="ai-bubble">What's up Jalen. Tell me what you're working with — ingredients on hand, what you're in the mood for, or just say "suggest something new" and I'll build around your rotation.</div>
+      </div>
+    </div>
+    <div class="ai-input-row">
+      <textarea class="ai-input" id="ai-input" placeholder="e.g. I have shrimp and pasta, suggest something..." rows="1"></textarea>
+      <button class="ai-send" id="ai-send-btn">Send</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── SEED DATA ─────────────────────────────────────────────────────────────
+const SEED = [
+  {id:1,title:"Garlic Parmesan Chicken and Rice",category:"Chicken",isNew:true,cal:650,protein:45,servings:4,ingredients:["2 lbs chicken thighs or breasts","2 cups jasmine rice","¾ cup garlic parmesan sauce","4 cups chicken broth","½ cup parmesan cheese","1 tsp garlic powder","1 tsp Italian seasoning","Salt & pepper"],steps:["Season chicken with garlic powder, Italian seasoning, salt and pepper on both sides.","Bake at 400°F for 20–25 min. Rest, then chop into chunks.","Cook rice in chicken broth — boil, reduce heat, cover, simmer 18 min.","Combine chicken + rice, stir in garlic parm sauce.","Fold in parmesan until melted. Portion into containers."],note:"Cook rice in chicken broth for extra flavor. Add a splash of water or broth when reheating."},
+  {id:2,title:"Creamy Cajun Shrimp Pasta",category:"Seafood",isNew:true,cal:680,protein:44,servings:4,ingredients:["1.5 lbs shrimp (peeled & deveined)","1 lb penne pasta","1 cup heavy cream","½ cup chicken broth","1 tbsp cajun seasoning","3 garlic cloves minced","½ cup parmesan cheese","1 tbsp olive oil","Salt & pepper"],steps:["Season shrimp with cajun seasoning and salt.","Sauté shrimp in olive oil 2–3 min per side. Remove and set aside.","Cook penne until al dente. Drain.","Sauté garlic 1 min. Add broth + heavy cream.","Stir in parmesan, simmer 3–4 min. Add shrimp and pasta, toss. Portion."],note:"Sauce thickens as it cools — add a splash of water when reheating."},
+  {id:3,title:"Chicken and Rice",category:"Chicken",cal:580,protein:42,servings:5,ingredients:["2.5 lbs chicken","2 cups jasmine rice","4 cups chicken broth","Mixed vegetables","Seasoning of choice","Salt & pepper"],steps:["Season chicken and bake at 400°F for 20–25 min.","Cook jasmine rice in chicken broth.","Combine chicken, rice, and vegetables.","Portion into containers."],note:"Base recipe — customize seasoning each week."},
+  {id:4,title:"Dirty Cabbage and Rice",category:"Beef",isRecent:true,cal:620,protein:38,servings:5,ingredients:["2 lbs ground beef","1 head cabbage (chopped)","2 cups jasmine rice","Cajun seasoning","Salt & pepper","Oil"],steps:["Cook jasmine rice.","Brown ground beef, drain fat.","Add chopped cabbage, cook 8–10 min.","Season with cajun seasoning, salt and pepper.","Combine with rice. Portion."],note:"Double the cabbage for more volume without many extra calories."},
+  {id:5,title:"Beef and Rice Bowls",category:"Beef",cal:600,protein:40,servings:5,ingredients:["2 lbs ground beef","2 cups jasmine rice","2 cups mixed vegetables","Soy sauce","Garlic powder","Salt & pepper"],steps:["Cook jasmine rice.","Brown ground beef, drain fat.","Add mixed vegetables, cook 5 min.","Season with garlic powder, soy sauce, salt and pepper.","Layer rice, beef, and veg in containers."],note:"Add a fried egg on top for extra protein."},
+  {id:6,title:"Spaghetti with Sausage",category:"Beef",cal:650,protein:36,servings:5,ingredients:["1.5 lbs Italian sausage","1 lb spaghetti","1 jar marinara sauce","Garlic powder","Italian seasoning","Parmesan"],steps:["Cook spaghetti. Drain.","Brown sausage, breaking it up.","Add marinara, simmer 10 min.","Toss with spaghetti.","Portion. Top with parmesan."],note:"Add pasta water when reheating to loosen the sauce."},
+  {id:7,title:"BBQ Chicken Mac and Cheese",category:"Chicken",isRecent:true,cal:700,protein:42,servings:5,ingredients:["1 rotisserie chicken (shredded)","2 boxes Velveeta shells & cheese","BBQ sauce to taste"],steps:["Prepare Velveeta shells per package.","Shred rotisserie chicken.","Mix chicken into mac and cheese.","Drizzle BBQ sauce, stir.","Portion into containers."],note:"Rotisserie chicken saves a ton of time."},
+  {id:8,title:"Shrimp Stir Fry Ramen",category:"Seafood",isRecent:true,cal:520,protein:34,servings:4,ingredients:["1.5 lbs shrimp","2 bags stir fry vegetables","4 packs ramen noodles","Soy sauce","Sesame oil","Garlic & ginger"],steps:["Cook ramen noodles, drain.","Sauté garlic and ginger in sesame oil.","Add shrimp, cook 2–3 min per side.","Add stir fry vegetables, cook until tender.","Toss in noodles with soy sauce. Portion."],note:"Use low sodium soy sauce. Add sriracha for heat."},
+  {id:9,title:"Salmon Garlic Bites",category:"Seafood",cal:580,protein:46,servings:4,ingredients:["2 lbs salmon (cubed)","2 cups jasmine rice","Garlic butter seasoning","Lemon juice","Olive oil","Salt & pepper"],steps:["Cut salmon into bite-sized chunks.","Toss with garlic butter seasoning, olive oil, lemon juice.","Air fry or bake at 400°F 10–12 min.","Cook jasmine rice.","Serve over rice. Portion."],note:"Air fryer gives the best texture."},
+  {id:10,title:"Salmon with Mashed Potatoes",category:"Seafood",cal:620,protein:44,servings:4,ingredients:["2 lbs salmon fillets","4 large potatoes","Green beans","Butter & milk","Garlic powder","Salt & pepper"],steps:["Boil and mash potatoes with butter, milk, salt.","Season salmon with garlic powder, salt and pepper.","Bake salmon at 400°F 12–15 min.","Steam green beans.","Plate over mash with green beans. Portion."],note:"Swap green beans for mixed veg as needed."},
+  {id:11,title:"Shrimp and Sausage Bow Tie Pasta",category:"Seafood",cal:680,protein:40,servings:5,ingredients:["1 lb shrimp","1 lb smoked sausage (sliced)","1 lb bow tie pasta","Cream sauce","Garlic","Cajun seasoning","Salt & pepper"],steps:["Cook bow tie pasta. Drain.","Brown smoked sausage.","Add shrimp, cook 2–3 min per side.","Add garlic and cream sauce, simmer 5 min.","Toss pasta in sauce. Portion."],note:"Rich and filling. Great for calorie surplus days."},
+  {id:12,title:"Egg Muffins",category:"Breakfast",isRecent:true,cal:120,protein:9,servings:18,ingredients:["15 eggs","Shredded cheese","Breakfast sausage (crumbled)","Bell peppers (diced)","Onion (diced)","Salt & pepper"],steps:["Preheat oven to 350°F. Spray muffin tin.","Add sausage, peppers, onion, cheese to each cup.","Whisk eggs, pour into cups ¾ full.","Bake 20–25 min until set.","Cool 5 min, pop out, store (3 per day)."],note:"18 muffins = 6 days at 3/day."},
+  {id:13,title:"Protein Smoothie",category:"Smoothie",cal:530,protein:42,servings:1,ingredients:["1 scoop whey protein","1 tsp creatine","1 cup frozen fruit","½ cup greek yogurt","1 banana","2 tbsp peanut butter","1 cup almond milk"],steps:["Add almond milk and greek yogurt to blender.","Add frozen fruit, banana, peanut butter.","Add protein powder and creatine.","Blend 45–60 sec until smooth.","Drink immediately or store up to 24 hrs."],note:"Drink post-gym or before bed."},
+  {id:14,title:"Fruit Mix",category:"Snack",cal:180,protein:2,servings:6,ingredients:["Grapes","Strawberries","Pineapple chunks","Watermelon","Greek yogurt (optional)","Mixed nuts (optional)"],steps:["Wash and dry all fruit.","Chop strawberries, cube watermelon.","Combine in a large bowl.","Portion into 6 containers.","Add greek yogurt or nuts when serving."],note:"Pairs with 1 egg muffin at 4:30 AM break."},
+  {id:15,title:"Tuna Sandwich",category:"Lunch",cal:380,protein:34,servings:1,ingredients:["1 can tuna (drained)","2 slices bread","1 tbsp mayo","Mustard (optional)","Lettuce & tomato","Salt & pepper"],steps:["Drain tuna and mix with mayo, mustard, salt and pepper.","Toast bread if preferred.","Layer tuna mix, lettuce, and tomato between slices.","Wrap or store in container."],note:"Swap mayo for greek yogurt to cut fat and add protein."},
+  {id:16,title:"Deli Turkey Sandwich",category:"Lunch",cal:420,protein:30,servings:1,ingredients:["4 oz deli turkey","2 slices bread","Provolone or swiss cheese","Lettuce & tomato","Mustard or mayo","Salt & pepper"],steps:["Layer turkey and cheese on bread.","Add lettuce, tomato, condiments.","Slice and wrap for work."],note:"Prep a few at a time and wrap individually. Stays fresh for 2 days in the fridge."}
+];
+
+const CAT_COLOR={Chicken:"cat-chicken",Seafood:"cat-seafood",Beef:"cat-beef",Breakfast:"cat-breakfast",Lunch:"cat-lunch",Smoothie:"cat-smoothie",Snack:"cat-snack"};
+const CAT_EMOJI={Chicken:"🍗",Seafood:"🦐",Beef:"🥩",Breakfast:"🥚",Lunch:"🥪",Smoothie:"🥤",Snack:"🍓"};
+const DAYS=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const SLOTS=[{key:"meal1",time:"12:30 AM",label:"Work Start"},{key:"break1",time:"4:30 AM",label:"Break"},{key:"work",time:"8:00 AM",label:"Hot Meal"},{key:"dinner",time:"Dinner",label:"Dinner"},{key:"smoothie",time:"Smoothie",label:"Daily Drink"}];
+const HOT_SLOTS=["work","dinner"];
+const COLD_SLOTS=["meal1","break1"];
+const DRINK_SLOTS=["smoothie"];
+
+// ─── STATE ──────────────────────────────────────────────────────────────────
+let recipes=[], weekPlan={}, planSelected={}, planServings={};
+let activeFilter="all", searchQuery="", viewingId=null, aiHistory=[];
+let editingSlot=null; // {day, slotKey}
+
+// ─── STORAGE ────────────────────────────────────────────────────────────────
+async function load(){
+  // Load recipes from API, fall back to seed if first run
+  try{
+    const res=await fetch('/api/recipes');
+    const data=await res.json();
+    if(data&&data.length>0){
+      recipes=data.map(row=>({...row.data,id:row.id}));
+    } else {
+      recipes=JSON.parse(JSON.stringify(SEED));
+      // Seed the DB on first load
+      for(const r of recipes){
+        await fetch('/api/recipes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({recipe:{id:r.id,data:r}})});
+      }
+    }
+  }catch{recipes=JSON.parse(JSON.stringify(SEED));}
+
+  // Load week plan
+  try{
+    const res=await fetch('/api/weekplan');
+    const data=await res.json();
+    if(data){weekPlan=data.plan||{};weekCounter=data.week_counter||1;planSelected=data.planSelected||{};planServings=data.planServings||{};}
+  }catch{weekPlan={};}
+
+  renderGrid();
+  renderPlannerSidebar();
+  renderWeekGrid();
+}
+
+async function saveRecipes(){
+  // Handled per-operation (add/edit/delete) via API
+}
+
+async function saveWeek(){
+  try{
+    await fetch('/api/weekplan',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({plan:weekPlan,week_counter:weekCounter,planSelected,planServings})});
+  }catch{}
+}
+
+async function savePlanSelected(){
+  await saveWeek(); // piggyback onto week plan save
+}
+
+// ─── TABS ────────────────────────────────────────────────────────────────────
+document.querySelectorAll(".tab-btn").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    const tab=btn.dataset.tab;
+    document.getElementById("tab-recipes").style.display=tab==="recipes"?"block":"none";
+    document.getElementById("tab-planner").style.display=tab==="planner"?"block":"none";
+    if(tab==="planner"){renderPlannerSidebar();renderWeekGrid();}
+  });
+});
+
+// ─── COOKBOOK ───────────────────────────────────────────────────────────────
+function renderGrid(){
+  const grid=document.getElementById("grid");
+  const filtered=recipes.filter(r=>{
+    const mc=activeFilter==="all"||r.category===activeFilter;
+    const q=searchQuery.toLowerCase();
+    const ms=!q||r.title.toLowerCase().includes(q)||r.category.toLowerCase().includes(q)||(r.ingredients||[]).some(i=>i.toLowerCase().includes(q));
+    return mc&&ms;
+  });
+  document.getElementById("total-count").textContent=recipes.length;
+  if(!filtered.length){grid.innerHTML=`<div class="empty"><div class="empty-title">No recipes found</div><div>Try a different search or filter</div></div>`;return;}
+  grid.innerHTML=filtered.map(r=>`
+    <div class="card" onclick="openModal(${r.id})">
+      <div class="card-top">
+        <div class="card-category">
+          <span class="${CAT_COLOR[r.category]||''}">${CAT_EMOJI[r.category]||'🍽'} ${r.category}</span>
+          ${r.isNew?'<span class="badge badge-new">New</span>':''}
+          ${r.isRecent&&!r.isNew?'<span class="badge badge-recent">Recent</span>':''}
+          ${r.isCustom?'<span class="badge badge-custom">Mine</span>':''}
+          ${r.fromAI?'<span class="badge badge-ai">AI Pick</span>':''}
+        </div>
+      </div>
+      <div class="card-title">${r.title}</div>
+      <div class="card-ingredients">
+        ${(r.ingredients||[]).slice(0,4).map(i=>`<span class="tag">${i.split('(')[0].trim().split(' ').slice(-2).join(' ')}</span>`).join('')}
+        ${(r.ingredients||[]).length>4?`<span class="tag">+${r.ingredients.length-4} more</span>`:''}
+      </div>
+      <div class="card-meta">
+        <div class="meta-item"><div class="meta-val" style="color:var(--orange)">${r.cal||'—'}</div><div class="meta-lbl">Cal</div></div>
+        <div class="meta-item"><div class="meta-val" style="color:var(--green)">${r.protein?r.protein+'g':'—'}</div><div class="meta-lbl">Protein</div></div>
+        <div class="meta-item"><div class="meta-val" style="color:var(--blue)">${r.servings||'—'}</div><div class="meta-lbl">Servings</div></div>
+      </div>
+    </div>`).join('');
+}
+
+function openModal(id){
+  const r=recipes.find(x=>x.id===id);if(!r)return;
+  viewingId=id;
+  document.getElementById("m-cat").textContent=`${CAT_EMOJI[r.category]||'🍽'} ${r.category}`;
+  document.getElementById("m-cat").className=`modal-category ${CAT_COLOR[r.category]||''}`;
+  document.getElementById("m-title").textContent=r.title;
+  document.getElementById("m-cal").textContent=r.cal||'—';
+  document.getElementById("m-protein").textContent=r.protein?r.protein+'g':'—';
+  document.getElementById("m-servings").textContent=r.servings||'—';
+  document.getElementById("m-ingredients").innerHTML=(r.ingredients||[]).map(i=>`<li>${i}</li>`).join('');
+  document.getElementById("m-steps").innerHTML=(r.steps||[]).map((s,i)=>`<li class="step-item"><div class="step-num">${String(i+1).padStart(2,'0')}</div><div class="step-text">${s}</div></li>`).join('');
+  const nb=document.getElementById("m-note");
+  if(r.note){nb.style.display="block";document.getElementById("m-note-text").textContent=r.note;}else{nb.style.display="none";}
+  document.getElementById("modal-delete-btn").style.display=(r.isCustom||r.fromAI)?"block":"none";
+  document.getElementById("modal-overlay").classList.add("open");
+  document.getElementById("modal").scrollTop=0;
+}
+document.getElementById("close-btn").addEventListener("click",()=>document.getElementById("modal-overlay").classList.remove("open"));
+document.getElementById("modal-overlay").addEventListener("click",e=>{if(e.target===document.getElementById("modal-overlay"))document.getElementById("modal-overlay").classList.remove("open");});
+document.getElementById("modal-delete-btn").addEventListener("click",async()=>{
+  if(!viewingId)return;
+  await fetch('/api/recipes',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:viewingId})});
+  recipes=recipes.filter(r=>r.id!==viewingId);
+  renderGrid();
+  document.getElementById("modal-overlay").classList.remove("open");
+  showToast("Recipe removed");
+});
+
+document.querySelectorAll(".filter-btn").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    document.querySelectorAll(".filter-btn").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");activeFilter=btn.dataset.filter;renderGrid();
+  });
+});
+document.getElementById("search").addEventListener("input",e=>{searchQuery=e.target.value;renderGrid();});
+
+// ─── ADD RECIPE ─────────────────────────────────────────────────────────────
+document.getElementById("open-add-btn").addEventListener("click",()=>document.getElementById("add-overlay").classList.add("open"));
+document.getElementById("add-close-btn").addEventListener("click",()=>document.getElementById("add-overlay").classList.remove("open"));
+document.getElementById("add-overlay").addEventListener("click",e=>{if(e.target===document.getElementById("add-overlay"))document.getElementById("add-overlay").classList.remove("open");});
+document.getElementById("form-submit").addEventListener("click",async()=>{
+  const title=document.getElementById("f-title").value.trim();
+  if(!title){alert("Give your recipe a name.");return;}
+  const nr={id:Date.now(),title,category:document.getElementById("f-category").value,cal:parseInt(document.getElementById("f-cal").value)||0,protein:parseInt(document.getElementById("f-protein").value)||0,servings:parseInt(document.getElementById("f-servings").value)||0,ingredients:document.getElementById("f-ingredients").value.split('\n').map(s=>s.trim()).filter(Boolean),steps:document.getElementById("f-steps").value.split('\n').map(s=>s.trim()).filter(Boolean),note:document.getElementById("f-note").value.trim(),isNew:true,isCustom:true};
+  await fetch('/api/recipes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({recipe:{id:nr.id,data:nr}})});
+  recipes.push(nr);renderGrid();
+  document.getElementById("add-overlay").classList.remove("open");
+  ["f-title","f-cal","f-protein","f-servings","f-ingredients","f-steps","f-note"].forEach(id=>document.getElementById(id).value="");
+  showToast("Recipe saved ✓");
+});
+
+// ─── WEEK PLANNER ───────────────────────────────────────────────────────────
+function getHotRecipes(){return recipes.filter(r=>!["Breakfast","Lunch","Smoothie","Snack"].includes(r.category));}
+function getColdRecipes(){return recipes.filter(r=>r.category==="Breakfast"||r.category==="Snack");}
+function getLunchRecipes(){return recipes.filter(r=>r.category==="Lunch");}
+function getDrinkRecipes(){return recipes.filter(r=>r.category==="Smoothie");}
+
+function renderPlannerSidebar(){
+  renderPlanList("plan-hot-list",getHotRecipes());
+  renderPlanList("plan-cold-list",getColdRecipes());
+  renderPlanList("plan-lunch-list",getLunchRecipes());
+  renderPlanList("plan-drink-list",getDrinkRecipes());
+}
+
+function renderPlanList(containerId,list){
+  const el=document.getElementById(containerId);
+  el.innerHTML=list.map(r=>{
+    const sel=!!planSelected[r.id];
+    const srv=planServings[r.id]||r.servings||4;
+    return `<div class="plan-recipe-item${sel?' selected':''}" onclick="togglePlanRecipe(${r.id})">
+      <div class="plan-check">${sel?'✓':''}</div>
+      <div class="plan-recipe-info">
+        <div class="plan-recipe-name">${CAT_EMOJI[r.category]||'🍽'} ${r.title}</div>
+        <div class="plan-recipe-meta">${r.cal||0} cal · ${r.protein||0}g protein</div>
+      </div>
+    </div>
+    ${sel?`<div class="plan-servings-row">
+      <span class="plan-servings-label">Servings for the week:</span>
+      <input type="number" class="plan-servings-input" value="${srv}" min="1" max="14"
+        onclick="event.stopPropagation()"
+        onchange="updateServings(${r.id},this.value)">
+    </div>`:''}`;
+  }).join('');
+}
+
+function togglePlanRecipe(id){
+  planSelected[id]=!planSelected[id];
+  if(!planSelected[id])delete planSelected[id];
+  if(!planServings[id]){const r=recipes.find(x=>x.id===id);planServings[id]=r?r.servings||4:4;}
+  savePlanSelected();renderPlannerSidebar();
+}
+
+function updateServings(id,val){
+  planServings[id]=parseInt(val)||4;
+  savePlanSelected();
+}
+
+document.getElementById("build-week-btn").addEventListener("click",buildWeek);
+document.getElementById("clear-week-btn").addEventListener("click",()=>{
+  weekPlan={};saveWeek();renderWeekGrid();showToast("Week cleared");
+});
+
+function buildWeek(){
+  const selectedIds=Object.keys(planSelected).map(Number);
+  if(!selectedIds.length){showToast("Select at least one recipe first");return;}
+
+  const hotIds=selectedIds.filter(id=>{const r=recipes.find(x=>x.id===id);return r&&!["Breakfast","Lunch","Smoothie","Snack"].includes(r.category);});
+  const coldIds=selectedIds.filter(id=>{const r=recipes.find(x=>x.id===id);return r&&(r.category==="Breakfast"||r.category==="Snack");});
+  const lunchIds=selectedIds.filter(id=>{const r=recipes.find(x=>x.id===id);return r&&r.category==="Lunch";});
+  const drinkIds=selectedIds.filter(id=>{const r=recipes.find(x=>x.id===id);return r&&r.category==="Smoothie";});
+
+  // Build pool of hot servings: each recipe gets N servings distributed
+  let hotPool=[];
+  hotIds.forEach(id=>{
+    const srv=planServings[id]||4;
+    for(let i=0;i<srv;i++)hotPool.push(id);
+  });
+
+  // Shuffle-ish: alternate across days/slots
+  weekPlan={};
+  let hotIdx=0;
+
+  DAYS.forEach((day,di)=>{
+    weekPlan[day]={};
+    // Alternate hot meals between work and dinner
+    HOT_SLOTS.forEach(slot=>{
+      if(hotIdx<hotPool.length){
+        weekPlan[day][slot]=hotPool[hotIdx++];
+      }else{
+        weekPlan[day][slot]=null;
+      }
+    });
+    // Cold breakfast: meal1 slot (12:30 AM)
+    if(coldIds.length){
+      weekPlan[day]["meal1"]=coldIds[di%coldIds.length];
+    }
+    // Lunch: break1 slot (4:30 AM) — if lunch selected, use it; else fall back to cold
+    if(lunchIds.length){
+      weekPlan[day]["break1"]=lunchIds[di%lunchIds.length];
+    } else if(coldIds.length){
+      weekPlan[day]["break1"]=coldIds[di%coldIds.length];
+    }
+    // Drink: first drink always
+    if(drinkIds.length) weekPlan[day]["smoothie"]=drinkIds[0];
+  });
+
+  saveWeek();renderWeekGrid();showToast("Week built ✓");
+}
+
+function renderWeekGrid(){
+  const container=document.getElementById("week-grid");
+  const hasAny=Object.keys(weekPlan).length>0&&DAYS.some(d=>weekPlan[d]&&Object.values(weekPlan[d]).some(v=>v!=null));
+
+  if(!hasAny){
+    container.innerHTML=`<div class="empty-week"><div class="empty-week-title">No week planned yet</div><p>Select recipes on the left and hit<br><strong style="color:var(--orange)">Build My Week</strong> to auto-fill your schedule.<br><br>You can tap any slot to manually override it.</p></div>`;
+    document.getElementById("week-summary").textContent="Select recipes and hit Build My Week";
+    return;
+  }
+
+  // Compute totals for summary
+  let totalMeals=0;
+  DAYS.forEach(d=>{if(weekPlan[d])Object.values(weekPlan[d]).forEach(v=>{if(v)totalMeals++;});});
+  document.getElementById("week-summary").textContent=`${totalMeals} meals planned across 7 days`;
+
+  container.innerHTML=DAYS.map(day=>{
+    const dayPlan=weekPlan[day]||{};
+    let dayCal=0,dayProt=0;
+    SLOTS.forEach(s=>{
+      const rid=dayPlan[s.key];
+      if(rid){const r=recipes.find(x=>x.id===rid);if(r){dayCal+=r.cal||0;dayProt+=r.protein||0;}}
+    });
+
+    const slotsHTML=SLOTS.map(s=>{
+      const rid=dayPlan[s.key];
+      const r=rid?recipes.find(x=>x.id===rid):null;
+      const isHot=HOT_SLOTS.includes(s.key);
+      const isCold=COLD_SLOTS.includes(s.key);
+      return `<div class="slot${r?(isHot?' has-meal':isCold?' has-cold':''):''}" onclick="openSlotEdit('${day}','${s.key}')">
+        <div class="slot-time">${s.time}</div>
+        ${r?`<span class="slot-emoji">${CAT_EMOJI[r.category]||'🍽'}</span>
+          <div class="slot-content">${r.title}</div>
+          <div class="slot-cal">${r.cal||0} cal · ${r.protein||0}g</div>`
+        :`<div class="slot-content empty">tap to assign</div>`}
+      </div>`;
+    }).join('');
+
+    return `<div class="day-card">
+      <div class="day-header">
+        <div class="day-name">${day}</div>
+        ${dayCal>0?`<div class="day-date" style="margin-left:auto">${dayCal} cal &nbsp;·&nbsp; ${dayProt}g protein</div>`:''}
+      </div>
+      <div class="day-slots">${slotsHTML}</div>
+    </div>`;
+  }).join('');
+}
+
+// ─── SLOT EDIT ───────────────────────────────────────────────────────────────
+function openSlotEdit(day,slotKey){
+  editingSlot={day,slotKey};
+  const slotInfo=SLOTS.find(s=>s.key===slotKey);
+  document.getElementById("slot-modal-label").textContent=`${day} · ${slotInfo.time}`;
+  document.getElementById("slot-modal-title").textContent="Assign Recipe";
+  const sel=document.getElementById("slot-recipe-select");
+  sel.innerHTML='<option value="">— Empty —</option>'+recipes.map(r=>`<option value="${r.id}">${CAT_EMOJI[r.category]||''} ${r.title} (${r.cal||0} cal)</option>`).join('');
+  const cur=weekPlan[day]&&weekPlan[day][slotKey];
+  if(cur)sel.value=cur;
+  document.getElementById("slot-overlay").classList.add("open");
+}
+document.getElementById("slot-close-btn").addEventListener("click",()=>document.getElementById("slot-overlay").classList.remove("open"));
+document.getElementById("slot-overlay").addEventListener("click",e=>{if(e.target===document.getElementById("slot-overlay"))document.getElementById("slot-overlay").classList.remove("open");});
+document.getElementById("slot-save-btn").addEventListener("click",()=>{
+  if(!editingSlot)return;
+  const {day,slotKey}=editingSlot;
+  const val=document.getElementById("slot-recipe-select").value;
+  if(!weekPlan[day])weekPlan[day]={};
+  weekPlan[day][slotKey]=val?parseInt(val):null;
+  saveWeek();renderWeekGrid();
+  document.getElementById("slot-overlay").classList.remove("open");
+  showToast("Slot updated ✓");
+});
+document.getElementById("slot-clear-btn").addEventListener("click",()=>{
+  if(!editingSlot)return;
+  const {day,slotKey}=editingSlot;
+  if(weekPlan[day])weekPlan[day][slotKey]=null;
+  saveWeek();renderWeekGrid();
+  document.getElementById("slot-overlay").classList.remove("open");
+  showToast("Slot cleared");
+});
+
+// ─── AI PANEL ────────────────────────────────────────────────────────────────
+document.getElementById("open-ai-btn").addEventListener("click",()=>document.getElementById("ai-panel").classList.add("open"));
+document.getElementById("ai-close-btn").addEventListener("click",()=>document.getElementById("ai-panel").classList.remove("open"));
+const aiInput=document.getElementById("ai-input");
+const aiSendBtn=document.getElementById("ai-send-btn");
+const aiChat=document.getElementById("ai-chat");
+aiInput.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendAI();}});
+aiSendBtn.addEventListener("click",sendAI);
+
+function appendAIMsg(role,html){
+  const isUser=role==="user";
+  const div=document.createElement("div");
+  div.className=`ai-msg${isUser?" user":""}`;
+  div.innerHTML=`<div class="ai-avatar ${isUser?'usr':'bot'}">${isUser?'J':'✦'}</div><div class="ai-bubble">${html}</div>`;
+  aiChat.appendChild(div);aiChat.scrollTop=aiChat.scrollHeight;return div;
+}
+function showTyping(){const d=document.createElement("div");d.className="ai-msg";d.id="ai-typing";d.innerHTML=`<div class="ai-avatar bot">✦</div><div class="ai-bubble"><div class="ai-typing"><span></span><span></span><span></span></div></div>`;aiChat.appendChild(d);aiChat.scrollTop=aiChat.scrollHeight;}
+function hideTyping(){const t=document.getElementById("ai-typing");if(t)t.remove();}
+
+async function sendAI(){
+  const msg=aiInput.value.trim();if(!msg)return;
+  aiInput.value="";aiSendBtn.disabled=true;
+  appendAIMsg("user",msg);
+  aiHistory.push({role:"user",content:msg});
+  showTyping();
+  const ctx=recipes.map(r=>`- ${r.title} (${r.category}) | ${r.cal} cal, ${r.protein}g protein | Ingredients: ${(r.ingredients||[]).join(', ')}`).join('\n');
+  const sys=`You are a meal prep coach AI for Jalen, 26 y/o, 5'9", 180 lb, building muscle on overnight shift schedule. His targets: ~2560 cal/day, ~184g protein/day. Prefers chicken, salmon, shrimp, ground beef, eggs. Carbs: jasmine rice, pasta, potatoes, ramen. Budget: Walmart-friendly, 4–7 servings per batch. Meals must reheat well.\n\nCurrent cookbook:\n${ctx}\n\nWhen suggesting a NEW recipe not in his cookbook:\n1. Brief pitch\n2. Ingredients\n3. Steps\n4. Cal + protein estimate\n5. End with: [ADD_RECIPE_JSON] then a single-line JSON object with keys: title, category (one of: Chicken/Seafood/Beef/Breakfast/Lunch/Smoothie/Snack), cal, protein, servings, ingredients (array), steps (array), note\n\nBe direct, no fluff.`;
+  try{
+    const res=await fetch("/api/ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({system:sys,messages:aiHistory})});
+    const data=await res.json();
+    const text=data.content?.[0]?.text||"Something went wrong.";
+    aiHistory.push({role:"assistant",content:text});
+    hideTyping();
+    const jsonMatch=text.match(/\[ADD_RECIPE_JSON\]\s*(\{.*?\})\s*$/s);
+    let display=text.replace(/\[ADD_RECIPE_JSON\]\s*\{.*?\}\s*$/s,'').trim().replace(/\n/g,'<br>');
+    const msgDiv=appendAIMsg("assistant",display);
+    if(jsonMatch){
+      try{
+        const rd=JSON.parse(jsonMatch[1]);
+        const btn=document.createElement("button");
+        btn.className="add-from-ai-btn";
+        btn.textContent=`+ Add "${rd.title}" to Cookbook`;
+        btn.addEventListener("click",async()=>{
+          const newR={id:Date.now(),...rd,isNew:true,fromAI:true};
+          await fetch('/api/recipes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({recipe:{id:newR.id,data:newR}})});
+          recipes.push(newR);renderGrid();
+          btn.textContent="✓ Added";btn.disabled=true;btn.style.opacity="0.5";
+          showToast(`${rd.title} added ✓`);
+        });
+        msgDiv.querySelector('.ai-bubble').appendChild(btn);
+      }catch{}
+    }
+  }catch{hideTyping();appendAIMsg("assistant","Couldn't reach AI. Check your connection.");}
+  aiSendBtn.disabled=false;
+}
+
+// ─── TOAST & KEYBOARD ────────────────────────────────────────────────────────
+function showToast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2500);}
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){
+    document.getElementById("modal-overlay").classList.remove("open");
+    document.getElementById("add-overlay").classList.remove("open");
+    document.getElementById("edit-overlay").classList.remove("open");
+    document.getElementById("slot-overlay").classList.remove("open");
+    document.getElementById("ai-panel").classList.remove("open");
+    document.getElementById("overview-page").style.display="none";
+  }
+});
+
+// ─── EDIT RECIPE ─────────────────────────────────────────────────────────────
+document.getElementById("modal-edit-btn").addEventListener("click",()=>{
+  const r=recipes.find(x=>x.id===viewingId);
+  if(!r)return;
+  document.getElementById("edit-modal-title").textContent=r.title;
+  document.getElementById("e-title").value=r.title;
+  document.getElementById("e-category").value=r.category;
+  document.getElementById("e-cal").value=r.cal||'';
+  document.getElementById("e-protein").value=r.protein||'';
+  document.getElementById("e-servings").value=r.servings||'';
+  document.getElementById("e-ingredients").value=(r.ingredients||[]).join('\n');
+  document.getElementById("e-steps").value=(r.steps||[]).join('\n');
+  document.getElementById("e-note").value=r.note||'';
+  document.getElementById("modal-overlay").classList.remove("open");
+  document.getElementById("edit-overlay").classList.add("open");
+});
+document.getElementById("edit-close-btn").addEventListener("click",()=>document.getElementById("edit-overlay").classList.remove("open"));
+document.getElementById("edit-overlay").addEventListener("click",e=>{if(e.target===document.getElementById("edit-overlay"))document.getElementById("edit-overlay").classList.remove("open");});
+document.getElementById("edit-submit").addEventListener("click",async()=>{
+  const r=recipes.find(x=>x.id===viewingId);
+  if(!r)return;
+  r.title=document.getElementById("e-title").value.trim()||r.title;
+  r.category=document.getElementById("e-category").value;
+  r.cal=parseInt(document.getElementById("e-cal").value)||r.cal;
+  r.protein=parseInt(document.getElementById("e-protein").value)||r.protein;
+  r.servings=parseInt(document.getElementById("e-servings").value)||r.servings;
+  r.ingredients=document.getElementById("e-ingredients").value.split('\n').map(s=>s.trim()).filter(Boolean);
+  r.steps=document.getElementById("e-steps").value.split('\n').map(s=>s.trim()).filter(Boolean);
+  r.note=document.getElementById("e-note").value.trim();
+  await fetch('/api/recipes',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:r.id,recipe:{data:r}})});
+  renderGrid();renderPlannerSidebar();
+  document.getElementById("edit-overlay").classList.remove("open");
+  showToast("Recipe updated ✓");
+});
+
+// ─── OVERVIEW & EXPORT ───────────────────────────────────────────────────────
+let weekCounter=1; // loaded from weekplan API on init
+
+async function loadWeekCounter(){ /* handled in load() via weekplan API */ }
+async function saveWeekCounter(){ await saveWeek(); }
+
+function showOverview(){
+  const hasAny=DAYS.some(d=>weekPlan[d]&&Object.values(weekPlan[d]).some(v=>v!=null));
+  if(!hasAny){showToast("Build your week first");return;}
+
+  // compute totals
+  let totalCal=0,totalProt=0,totalMeals=0;
+  const prepMap={};
+  DAYS.forEach(d=>{
+    const dp=weekPlan[d]||{};
+    SLOTS.forEach(s=>{
+      const rid=dp[s.key];
+      if(!rid)return;
+      const r=recipes.find(x=>x.id===rid);
+      if(!r)return;
+      totalCal+=r.cal||0;totalProt+=r.protein||0;totalMeals++;
+      if(HOT_SLOTS.includes(s.key)){
+        if(!prepMap[rid])prepMap[rid]={r,count:0};
+        prepMap[rid].count++;
+      }
+    });
+  });
+  const avgCal=Math.round(totalCal/7);
+  const avgProt=Math.round(totalProt/7);
+
+  document.getElementById("ov-meta").textContent=`Week ${weekCounter} · ${new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}`;
+  document.getElementById("ov-summary").innerHTML=`
+    <div class="overview-stat"><div class="overview-stat-val">${totalMeals}</div><div class="overview-stat-lbl">Meals Planned</div></div>
+    <div class="overview-stat"><div class="overview-stat-val">${avgCal}</div><div class="overview-stat-lbl">Avg Cal / Day</div></div>
+    <div class="overview-stat"><div class="overview-stat-val">${avgProt}g</div><div class="overview-stat-lbl">Avg Protein / Day</div></div>
+    <div class="overview-stat"><div class="overview-stat-val">${Object.keys(prepMap).length}</div><div class="overview-stat-lbl">Recipes to Prep</div></div>
+  `;
+
+  document.getElementById("ov-days").innerHTML=DAYS.map(day=>{
+    const dp=weekPlan[day]||{};
+    const slotsHTML=SLOTS.map(s=>{
+      const rid=dp[s.key];
+      const r=rid?recipes.find(x=>x.id===rid):null;
+      const cls=HOT_SLOTS.includes(s.key)?'is-hot':COLD_SLOTS.includes(s.key)?'is-cold':'is-drink';
+      return `<div class="overview-slot ${r?cls:''}">
+        <div class="overview-slot-time">${s.time}</div>
+        ${r?`<div class="overview-slot-name">${CAT_EMOJI[r.category]||''} ${r.title}</div>
+          <div class="overview-slot-macro">${r.cal||0} cal · ${r.protein||0}g</div>`
+        :`<div class="overview-slot-empty">—</div>`}
+      </div>`;
+    }).join('');
+    return `<div class="overview-day"><div class="overview-day-title">${day}</div><div class="overview-slots">${slotsHTML}</div></div>`;
+  }).join('');
+
+  document.getElementById("ov-prep").innerHTML=Object.values(prepMap).map(({r,count})=>`
+    <div class="prep-card">
+      <div class="prep-card-name">${CAT_EMOJI[r.category]||''} ${r.title}</div>
+      <div class="prep-card-meta">${count} servings needed · ${r.cal||0} cal · ${r.protein||0}g protein per serving</div>
+      <div class="prep-card-ingredients">${(r.ingredients||[]).map(i=>`• ${i}`).join('<br>')}</div>
+    </div>
+  `).join('');
+
+  document.getElementById("overview-page").style.display="block";
+  document.getElementById("overview-page").scrollTop=0;
+}
+
+function buildMD(){
+  const date=new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+  let md=`# Meal Prep Week ${weekCounter}\n**Date:** ${date}\n\n---\n\n`;
+
+  let totalCal=0,totalProt=0,totalMeals=0;
+  const prepMap={};
+
+  DAYS.forEach(d=>{
+    const dp=weekPlan[d]||{};
+    md+=`## ${d}\n\n`;
+    SLOTS.forEach(s=>{
+      const rid=dp[s.key];
+      const r=rid?recipes.find(x=>x.id===rid):null;
+      md+=`**${s.time}:** ${r?r.title:'—'}${r?` *(${r.cal||0} cal, ${r.protein||0}g protein)*`:''}\n`;
+      if(r){totalCal+=r.cal||0;totalProt+=r.protein||0;totalMeals++;}
+      if(r&&HOT_SLOTS.includes(s.key)){if(!prepMap[rid])prepMap[rid]={r,count:0};prepMap[rid].count++;}
+    });
+    md+='\n';
+  });
+
+  md+=`---\n\n## Weekly Summary\n\n`;
+  md+=`- **Total meals:** ${totalMeals}\n`;
+  md+=`- **Avg calories/day:** ~${Math.round(totalCal/7)}\n`;
+  md+=`- **Avg protein/day:** ~${Math.round(totalProt/7)}g\n\n`;
+
+  md+=`---\n\n## What to Prep\n\n`;
+  Object.values(prepMap).forEach(({r,count})=>{
+    md+=`### ${r.title} (${count} servings)\n`;
+    md+=`**Macros:** ${r.cal||0} cal · ${r.protein||0}g protein per serving\n\n`;
+    md+=`**Ingredients:**\n${(r.ingredients||[]).map(i=>`- ${i}`).join('\n')}\n\n`;
+    md+=`**Steps:**\n${(r.steps||[]).map((s,i)=>`${i+1}. ${s}`).join('\n')}\n\n`;
+    if(r.note)md+=`> 💡 ${r.note}\n\n`;
+  });
+
+  return md;
+}
+
+document.getElementById("finalize-week-btn").addEventListener("click",showOverview);
+document.getElementById("overview-back-btn").addEventListener("click",()=>{
+  document.getElementById("overview-page").style.display="none";
+});
+document.getElementById("save-md-btn").addEventListener("click",async()=>{
+  const md=buildMD();
+  const filename=`meal-prep-week${weekCounter}.md`;
+  const blob=new Blob([md],{type:'text/markdown'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=filename;a.click();
+  URL.revokeObjectURL(url);
+  weekCounter++;
+  await saveWeekCounter();
+  document.getElementById("ov-meta").textContent=`Week ${weekCounter-1} · ${new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}`;
+  showToast(`${filename} downloaded ✓`);
+});
+document.getElementById("copy-md-btn").addEventListener("click",()=>{
+  navigator.clipboard.writeText(buildMD()).then(()=>showToast("Markdown copied ✓")).catch(()=>showToast("Copy failed — try download"));
+});
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+document.getElementById("tab-recipes").style.display="block";
+document.getElementById("tab-planner").style.display="none";
+loadWeekCounter();
+load();
+</script>
+</body>
+</html>
